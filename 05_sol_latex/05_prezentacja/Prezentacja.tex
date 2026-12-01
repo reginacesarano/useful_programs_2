@@ -1,0 +1,186 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\title[Najkrótsze ścieżki w grafach]{Algorytm Dijkstry i analiza złożoności}
+\subtitle{Wybrane zagadnienia z teorii grafów i optymalizacji}
+\author{Jan Kowalski}
+\institute[Politechnika Wirtualna]{Katedra Algorytmiki i Struktur Danych}
+\date{\today}
+
+\begin{document}
+
+% Slajd 1: Slajd tytułowy
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% Slajd 2: Spis treści
+\begin{frame}
+  \frametitle{Plan prezentacji}
+  \tableofcontents
+\end{frame}
+
+\section{Sformułowanie problemu}
+
+% Slajd 3: Definicja problemu + zwykły block
+\begin{frame}
+  \frametitle{Problem najkrótszej ścieżki z jednego źródła}
+  Rozważamy graf skierowany ważony $G = (V, E)$ z funkcją wag krawędzi $w: E \to \mathbb{R}_{\ge 0}$ oraz wierzchołkiem startowym $s \in V$.
+
+  \begin{block}{Definicja kosztu ścieżki}
+    Dla ścieżki $p = \langle v_0, v_1, \dots, v_k \rangle$ jej całkowita waga wynosi:
+    \[
+      w(p) = \sum_{i=1}^{k} w(v_{i-1}, v_i), \qquad \delta(s, v) = \min_{p: s \leadsto v} w(p).
+    \]
+  \end{block}
+
+  \begin{itemize}
+    \item Jeśli nie istnieje ścieżka z $s$ do $v$, przyjmujemy $\delta(s, v) = +\infty$.
+    \item W każdym kroku utrzymujemy górne oszacowanie odległości $d[v] \ge \delta(s, v)$.
+  \end{itemize}
+\end{frame}
+
+% Slajd 4: Warunek nieujemnych wag + alertblock
+\begin{frame}
+  \frametitle{Założenie o nieujemnych wagach krawędzi}
+  Poprawność strategii zachłannej opiera się na monotoniczności odległości wzdłuż ścieżek prostych.
+
+  \begin{alertblock}{Uwaga: ujemne wagi krawędzi}
+    Algorytm Dijkstry \textbf{nie gwarantuje} poprawnego wyniku, gdy w grafie występują krawędzie o ujemnych wagach ($w(u,v) < 0$), nawet jeśli graf nie zawiera ujemnych cykli. W takim przypadku należy użyć algorytmu Bellmana--Forda.
+  \end{alertblock}
+
+  \begin{itemize}
+    \item Dla wag nieujemnych dodanie kolejnej krawędzi nie zmniejsza sumarycznego kosztu: $w(p) + w(u,v) \ge w(p)$.
+    \item Pozwala to trwale zatwierdzać wierzchołek o minimalnym bieżącym oszacowaniu $d[u]$.
+  \end{itemize}
+\end{frame}
+
+\section{Działanie algorytmu i wizualizacja}
+
+% Slajd 5: Dwie kolumny + lista numerowana + załączony obrazek
+\begin{frame}
+  \frametitle{Sterowanie pętlą iteracyjną w algorytmie}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Przebieg iteracji:}
+      \begin{enumerate}
+        \item Zainicjuj licznik kroków / stan początkowy ($i := 0$).
+        \item Sprawdź warunek zakończenia ($i = \max$).
+        \item Jeśli warunek jest fałszywy (\emph{Nie}), wykonaj instrukcję relaksacji.
+        \item Zwiększ licznik ($i := i + 1$) i wróć do sprawdzenia warunku.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{petla.png}
+      \par\smallskip
+      {\footnotesize Rys. 1: Schemat blokowy pętli z warunkiem stopu.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slajd 6: Relaksacja krawędzi (wzory matematyczne)
+\begin{frame}
+  \frametitle{Operacja relaksacji krawędzi}
+  Relaksacja krawędzi $(u, v) \in E$ sprawdza, czy przejście przez wierzchołek $u$ poprawia dotychczasową ścieżkę do $v$:
+
+  \[
+    d[v] \leftarrow \min\Bigl(d[v],\; d[u] + w(u, v)\Bigr),
+  \]
+  \[
+    \pi[v] \leftarrow
+    \begin{cases}
+      u, & \text{gdy } d[u] + w(u, v) < d[v], \\
+      \pi[v], & \text{w przeciwnym razie.}
+    \end{cases}
+  \]
+
+  \begin{block}{Własność nierówności trójkąta}
+    Dla każdej krawędzi $(u, v) \in E$ najkrótsze ścieżki spełniają warunek $\delta(s, v) \le \delta(s, u) + w(u, v)$.
+  \end{block}
+\end{frame}
+
+% Slajd 7: Przykład obliczeniowy (exampleblock)
+\begin{frame}
+  \frametitle{Śledzenie wykonania dla grafu z Rys. 1}
+  \begin{exampleblock}{Krok po kroku ze źródła $s$}
+    \begin{itemize}
+      \item \textbf{Start:} $d = (s:0,\; a:\infty,\; b:\infty,\; t:\infty)$.
+      \item \textbf{Krok 1 ($u=s$):} relaksacja $(s,a)$ i $(s,b)$ $\implies d[a]=2,\; d[b]=5$.
+      \item \textbf{Krok 2 ($u=a$):} relaksacja $(a,b)$ i $(a,t)$ $\implies d[b]=\min(5, 2+1)=3,\; d[t]=8$.
+      \item \textbf{Krok 3 ($u=b$):} relaksacja $(b,t)$ $\implies d[t]=\min(8, 3+2)=5$.
+      \item \textbf{Wynik:} optymalna ścieżka $s \to a \to b \to t$ ma koszt $\delta(s,t) = 5$.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+\section{Analiza złożoności}
+
+% Slajd 8: Złożoność obliczeniowa (wzory + lista)
+\begin{frame}
+  \frametitle{Złożoność czasowa i pamięciowa}
+  Czas działania zależy od implementacji kolejki priorytetowej $Q$ dla $|V|$ wierzchołków oraz $|E|$ krawędzi:
+
+  \[
+    T_{\text{bin}}(V, E) = \mathcal{O}\bigl((|V| + |E|)\log |V|\bigr), \qquad
+    T_{\text{Fib}}(V, E) = \mathcal{O}\bigl(|E| + |V|\log |V|\bigr).
+  \]
+
+  \begin{itemize}
+    \item \textbf{Tablica liniowa:} $\mathcal{O}(|V|^2)$ — korzystna dla grafów gęstych ($|E| \approx |V|^2$).
+    \item \textbf{Kopiec binarny:} $\mathcal{O}((|V|+|E|)\log |V|)$ — standard w praktycznych zastosowaniach.
+    \item \textbf{Złożoność pamięciowa:} $\mathcal{O}(|V| + |E|)$ na reprezentację listową grafu.
+  \end{itemize}
+\end{frame}
+
+% Slajd 9: Porównanie wariantów (dwie kolumny)
+\begin{frame}
+  \frametitle{Wybór struktury danych w praktyce}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Grafy rzadkie ($|E| = \mathcal{O}(|V|)$)}
+        \begin{itemize}
+          \item Kopiec binarny lub kopiec parowy.
+          \item Mały narzut stałych w pamięci podręcznej.
+          \item Czas $\mathcal{O}(|V|\log |V|)$.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Grafy gęste ($|E| = \Theta(|V|^2)$)}
+        \begin{itemize}
+          \item Proste przeszukiwanie tablicy tablicowej.
+          \item Brak operacji \texttt{Decrease-Key} na kopcu.
+          \item Czas $\mathcal{O}(|V|^2)$ bez czynnika logarytmicznego.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Podsumowanie}
+
+% Slajd 10: Podsumowanie
+\begin{frame}
+  \frametitle{Podsumowanie i zastosowania}
+  \begin{enumerate}
+    \item Algorytm Dijkstry wyznacza najkrótsze ścieżki z jednego źródła w grafach o nieujemnych wagach krawędzi.
+    \item Kluczowym mechanizmem jest zachłanny wybór wierzchołka i relaksacja krawędzi wychodzących.
+    \item Dobór kolejki priorytetowej determinuje efektywność dla grafów rzadkich oraz gęstych.
+  \end{enumerate}
+
+  \begin{exampleblock}{Typowe zastosowania}
+    Wyznaczanie tras w nawigacji satelitarnej (GPS), protokoły routingu sieciowego (np. OSPF) oraz planowanie ruchu w robotyce.
+  \end{exampleblock}
+\end{frame}
+
+\end{document}
