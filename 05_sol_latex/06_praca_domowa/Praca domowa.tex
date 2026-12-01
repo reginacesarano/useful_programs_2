@@ -1,0 +1,353 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.2cm}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{enumitem}
+
+% Ramki dla struktury każdego zadania
+\newtcolorbox{tresc}[1]{
+  colback=gray!6,
+  colframe=black!65,
+  fonttitle=\bfseries,
+  title={Zadanie #1 — Treść zadania},
+  breakable
+}
+
+\newtcolorbox{teoria}{
+  colback=blue!4,
+  colframe=blue!55!black,
+  fonttitle=\bfseries,
+  title={Teoria i najważniejsze wzory},
+  breakable
+}
+
+\newtcolorbox{rozwiazanie}{
+  colback=white,
+  colframe=green!45!black,
+  fonttitle=\bfseries,
+  title={Rozwiązanie krok po kroku},
+  breakable
+}
+
+\title{\textbf{Praca domowa — Analiza Matematyczna (Lista 4)}\\
+\large I rok Fizyki i Astronomii}
+\author{Rozwiązania zadań z listy: \textit{AM I rok Fizyki i Astronomii --- Lista 4}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+% =========================================================================
+% ZADANIE 1
+% =========================================================================
+\begin{tresc}{1}
+Wykaż, że dla każdego $c \in \mathbb{R}_{+}$ szereg o wyrazie ogólnym $a_{n} = \frac{c^{n}}{n!}$ jest zbieżny. Wywnioskuj stąd, że $\frac{c^{n}}{n!} \to 0$.
+\end{tresc}
+
+\begin{teoria}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kryterium d'Alemberta:} Niech $\sum_{n=1}^{\infty} a_n$ będzie szeregiem o wyrazach dodatnich ($a_n > 0$). Jeśli istnieje granica
+  \[
+    q = \lim_{n \to \infty} \frac{a_{n+1}}{a_n},
+  \]
+  to dla $q < 1$ szereg jest zbieżny, natomiast dla $q > 1$ jest rozbieżny.
+  \item \textbf{Warunek konieczny zbieżności szeregu:} Jeśli szereg $\sum_{n=1}^{\infty} a_n$ jest zbieżny, to $\lim_{n \to \infty} a_n = 0$.
+\end{itemize}
+\end{teoria}
+
+\begin{rozwiazanie}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Sprawdzenie założeń:} Dla każdego $c > 0$ i każdego $n \in \mathbb{N}$ wyrazy szeregu są dodatnie: $a_n = \frac{c^n}{n!} > 0$.
+  \item \textbf{Obliczenie ilorazu sąsiednich wyrazów:}
+  \[
+    \frac{a_{n+1}}{a_n} = \frac{\frac{c^{n+1}}{(n+1)!}}{\frac{c^n}{n!}} = \frac{c^{n+1}}{(n+1)!} \cdot \frac{n!}{c^n} = \frac{c}{n+1}.
+  \]
+  \item \textbf{Przejście do granicy:}
+  \[
+    q = \lim_{n \to \infty} \frac{a_{n+1}}{a_n} = \lim_{n \to \infty} \frac{c}{n+1} = 0.
+  \]
+  \item \textbf{Wniosek o zbieżności i granicy ciągu:} Ponieważ $q = 0 < 1$, na mocy kryterium d'Alemberta szereg $\sum_{n=1}^{\infty} \frac{c^n}{n!}$ jest zbieżny dla każdego $c \in \mathbb{R}_+$. Z warunku koniecznego zbieżności szeregu wynika bezpośrednio, że
+  \[
+    \lim_{n \to \infty} \frac{c^n}{n!} = 0.
+  \]
+\end{enumerate}
+\end{rozwiazanie}
+
+% =========================================================================
+% ZADANIE 2
+% =========================================================================
+\begin{tresc}{2}
+Niech $k \in \mathbb{N}$ oraz $c > 1$. Wykaż, że szereg o wyrazie ogólnym $a_{n} = \frac{n^{k}}{c^{n}}$ jest zbieżny. Wywnioskuj stąd, że $\frac{n^{k}}{c^{n}} \to 0$.
+\end{tresc}
+
+\begin{teoria}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kryterium Cauchy'ego:} Dla szeregu o wyrazach nieujemnych ($a_n \ge 0$), jeśli istnieje granica
+  \[
+    q = \lim_{n \to \infty} \sqrt[n]{a_n},
+  \]
+  to dla $q < 1$ szereg jest zbieżny, a dla $q > 1$ rozbieżny.
+  \item \textbf{Granica podstawowa:} $\lim_{n \to \infty} \sqrt[n]{n} = 1$, a zatem dla ustalonego $k \in \mathbb{N}$ mamy $\lim_{n \to \infty} \sqrt[n]{n^k} = \left(\lim_{n \to \infty} \sqrt[n]{n}\right)^k = 1^k = 1$.
+  \item \textbf{Warunek konieczny zbieżności:} Zbieżność $\sum_{n=1}^{\infty} a_n$ implikuje $\lim_{n \to \infty} a_n = 0$.
+\end{itemize}
+\end{teoria}
+
+\begin{rozwiazanie}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Zastosowanie kryterium Cauchy'ego:} Wyrazy $a_n = \frac{n^k}{c^n}$ są dodatnie dla $n \ge 1$ oraz $c > 1$. Obliczamy pierwiastek $n$-tego stopnia:
+  \[
+    \sqrt[n]{a_n} = \sqrt[n]{\frac{n^k}{c^n}} = \frac{\left(\sqrt[n]{n}\right)^k}{c}.
+  \]
+  \item \textbf{Obliczenie granicy:}
+  \[
+    q = \lim_{n \to \infty} \sqrt[n]{a_n} = \lim_{n \to \infty} \frac{\left(\sqrt[n]{n}\right)^k}{c} = \frac{1^k}{c} = \frac{1}{c}.
+  \]
+  \item \textbf{Wniosek:} Ponieważ $c > 1$, zachodzi nierówność $q = \frac{1}{c} < 1$. Na mocy kryterium Cauchy'ego szereg $\sum_{n=1}^{\infty} \frac{n^k}{c^n}$ jest zbieżny. Z warunku koniecznego zbieżności szeregu wnioskujemy, że
+  \[
+    \lim_{n \to \infty} \frac{n^k}{c^n} = 0.
+  \]
+\end{enumerate}
+\end{rozwiazanie}
+
+% =========================================================================
+% ZADANIE 3
+% =========================================================================
+\begin{tresc}{3}
+Wykaż, że szereg o wyrazie ogólnym $a_{n} = \frac{1}{4n^{2}-1}$ jest zbieżny i oblicz sumę tego szeregu.
+\end{tresc}
+
+\begin{teoria}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Definicja sumy szeregu:} Szereg $\sum_{n=1}^{\infty} a_n$ jest zbieżny i ma sumę $S$, jeśli ciąg sum częściowych $S_N = \sum_{n=1}^{N} a_n$ posiada skończoną granicę $S = \lim_{N \to \infty} S_N$.
+  \item \textbf{Rozkład na ułamki proste (szereg teleskopowy):}
+  \[
+    \frac{1}{4n^2 - 1} = \frac{1}{(2n-1)(2n+1)} = \frac{1}{2}\left(\frac{1}{2n-1} - \frac{1}{2n+1}\right).
+  \]
+\end{itemize}
+\end{teoria}
+
+\begin{rozwiazanie}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Rozkład wyrazu ogólnego:} Rozkładamy $a_n$ na różnicę ułamków prostych:
+  \[
+    a_n = \frac{1}{(2n-1)(2n+1)} = \frac{1}{2}\left(\frac{1}{2n-1} - \frac{1}{2n+1}\right).
+  \]
+  \item \textbf{Wyznaczenie $N$-tej sumy częściowej $S_N$:}
+  \begin{align*}
+    S_N &= \sum_{n=1}^{N} \frac{1}{2}\left(\frac{1}{2n-1} - \frac{1}{2n+1}\right) \\
+        &= \frac{1}{2}\left[ \left(1 - \frac{1}{3}\right) + \left(\frac{1}{3} - \frac{1}{5}\right) + \dots + \left(\frac{1}{2N-1} - \frac{1}{2N+1}\right) \right].
+  \end{align*}
+  Wszystkie wyrazy pośrednie redukują się (suma teleskopowa), pozostawiając jedynie pierwszy i ostatni składnik:
+  \[
+    S_N = \frac{1}{2}\left(1 - \frac{1}{2N+1}\right).
+  \]
+  \item \textbf{Obliczenie granicy sum częściowych:}
+  \[
+    S = \lim_{N \to \infty} S_N = \lim_{N \to \infty} \frac{1}{2}\left(1 - \frac{1}{2N+1}\right) = \frac{1}{2}(1 - 0) = \frac{1}{2}.
+  \]
+  Ponieważ granica ciągu sum częściowych jest skończona, szereg jest zbieżny, a jego suma wynosi $S = \frac{1}{2}$.
+\end{enumerate}
+\end{rozwiazanie}
+
+% =========================================================================
+% ZADANIE 4
+% =========================================================================
+\begin{tresc}{4}
+Niech $c > 0$. Zbadaj zbieżność szeregu o wyrazie ogólnym $a_{n} = \frac{c^{n}n!}{n^{n}}$.\\
+\textit{Wsk.} Zbadaj osobno przypadki: $c < e$, $c = e$ oraz $c > e$.
+\end{tresc}
+
+\begin{teoria}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kryterium d'Alemberta:} Badamy granicę $\lim_{n \to \infty} \frac{a_{n+1}}{a_n}$.
+  \item \textbf{Definicja liczby Eulera $e$ oraz monotoniczność ciągu:}
+  \[
+    \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e, \qquad \text{przy czym ciąg } b_n = \left(1 + \frac{1}{n}\right)^n \text{ rośnie monotonicznie do } e,
+  \]
+  więc dla każdego $n \in \mathbb{N}$ zachodzi nierówność $\left(1 + \frac{1}{n}\right)^n < e$.
+  \item \textbf{Warunek konieczny zbieżności:} Jeśli $a_n \not\to 0$, to szereg $\sum_{n=1}^{\infty} a_n$ jest rozbieżny.
+\end{itemize}
+\end{teoria}
+
+\begin{rozwiazanie}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Obliczenie ilorazu $\frac{a_{n+1}}{a_n}$:}
+  \[
+    \frac{a_{n+1}}{a_n} = \frac{c^{n+1}(n+1)!}{(n+1)^{n+1}} \cdot \frac{n^n}{c^n n!} = \frac{c(n+1)n^n}{(n+1)(n+1)^n} = \frac{c}{\left(\frac{n+1}{n}\right)^n} = \frac{c}{\left(1 + \frac{1}{n}\right)^n}.
+  \]
+  \item \textbf{Granica ilorazu:}
+  \[
+    q = \lim_{n \to \infty} \frac{a_{n+1}}{a_n} = \frac{c}{e}.
+  \]
+  \item \textbf{Analiza trzech przypadków:}
+  \begin{itemize}
+    \item \textbf{Przypadek 1: $0 < c < e$.} Wówczas $q = \frac{c}{e} < 1$, więc na mocy kryterium d'Alemberta szereg jest \textbf{zbieżny}.
+    \item \textbf{Przypadek 2: $c > e$.} Wówczas $q = \frac{c}{e} > 1$, więc na mocy kryterium d'Alemberta szereg jest \textbf{rozbieżny}.
+    \item \textbf{Przypadek 3: $c = e$.} Kryterium d'Alemberta daje $q = 1$ i nie rozstrzyga. Ponieważ jednak $\left(1 + \frac{1}{n}\right)^n < e$ dla każdego $n \in \mathbb{N}$, otrzymujemy:
+    \[
+      \frac{a_{n+1}}{a_n} = \frac{e}{\left(1 + \frac{1}{n}\right)^n} > 1 \implies a_{n+1} > a_n.
+    \]
+    Ciąg wyrazów dodatnich $(a_n)$ jest rosnący, a jego pierwszy wyraz wynosi $a_1 = \frac{e^1 \cdot 1!}{1^1} = e > 0$. Zatem $a_n \ge e$ dla wszystkich $n \ge 1$, więc $\lim_{n \to \infty} a_n \neq 0$. Warunek konieczny zbieżności nie jest spełniony, zatem dla $c = e$ szereg jest \textbf{rozbieżny}.
+  \end{itemize}
+\end{enumerate}
+\end{rozwiazanie}
+% =========================================================================
+% ZADANIE 5
+% =========================================================================
+\begin{tresc}{5}
+Zbadaj zbieżność szeregu o wyrazie ogólnym:
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n} = \ln\left(1 + \frac{1}{n}\right)$,
+  \item $a_{n} = \frac{(\operatorname{arctg} n)^{n}}{2^{n}}$,
+  \item $a_{n} = \sqrt{n^{2}+1} - n$.
+\end{enumerate}
+\end{tresc}
+
+\begin{teoria}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Szereg harmoniczny rzędu $\alpha$:} Szereg $\sum_{n=1}^{\infty} \frac{1}{n^\alpha}$ jest zbieżny dla $\alpha > 1$ oraz rozbieżny dla $\alpha \le 1$.
+  \item \textbf{Kryterium ilorazowe (graniczne):} Niech $a_n > 0$ i $b_n > 0$. Jeśli $\lim_{n \to \infty} \frac{a_n}{b_n} = K \in (0, +\infty)$, to oba szeregi $\sum a_n$ i $\sum b_n$ są jednocześnie zbieżne albo jednocześnie rozbieżne.
+  \item \textbf{Granice pomocnicze:} $\lim_{x \to 0} \frac{\ln(1+x)}{x} = 1$ oraz $\lim_{n \to \infty} \operatorname{arctg} n = \frac{\pi}{2}$.
+\end{itemize}
+\end{teoria}
+
+\begin{rozwiazanie}
+\begin{enumerate}[label=\textbf{\alph*)},leftmargin=*]
+  \item \textbf{Szereg $a_n = \ln\left(1 + \frac{1}{n}\right)$:}
+  Wyrazy są dodatnie dla $n \ge 1$. Porównujemy ilorazowo z wyrazem szeregu harmonicznego $b_n = \frac{1}{n}$:
+  \[
+    \lim_{n \to \infty} \frac{a_n}{b_n} = \lim_{n \to \infty} \frac{\ln\left(1 + \frac{1}{n}\right)}{\frac{1}{n}} = 1 \in (0, +\infty).
+  \]
+  Ponieważ szereg harmoniczny $\sum_{n=1}^{\infty} \frac{1}{n}$ jest rozbieżny, z kryterium ilorazowego badany szereg jest \textbf{rozbieżny}. (Alternatywnie: suma częściowa $S_N = \sum_{n=1}^N \ln\frac{n+1}{n} = \ln(N+1) \to +\infty$.)
+
+  \item \textbf{Szereg $a_n = \frac{(\operatorname{arctg} n)^{n}}{2^{n}}$:}
+  Wyrazy są dodatnie. Stosujemy kryterium Cauchy'ego:
+  \[
+    q = \lim_{n \to \infty} \sqrt[n]{a_n} = \lim_{n \to \infty} \frac{\operatorname{arctg} n}{2} = \frac{\pi / 2}{2} = \frac{\pi}{4}.
+  \]
+  Ponieważ $\pi \approx 3{,}14 < 4$, mamy $q = \frac{\pi}{4} < 1$. Na mocy kryterium Cauchy'ego szereg jest \textbf{zbieżny}.
+
+  \item \textbf{Szereg $a_n = \sqrt{n^{2}+1} - n$:}
+  Przekształcamy wyraz ogólny, mnożąc przez sprzężenie:
+  \[
+    a_n = \frac{(\sqrt{n^2+1} - n)(\sqrt{n^2+1} + n)}{\sqrt{n^2+1} + n} = \frac{n^2 + 1 - n^2}{\sqrt{n^2+1} + n} = \frac{1}{\sqrt{n^2+1} + n} > 0.
+  \]
+  Porównujemy ilorazowo z szeregiem harmonicznym $b_n = \frac{1}{n}$:
+  \[
+    \lim_{n \to \infty} \frac{a_n}{b_n} = \lim_{n \to \infty} \frac{n}{\sqrt{n^2+1} + n} = \lim_{n \to \infty} \frac{1}{\sqrt{1 + \frac{1}{n^2}} + 1} = \frac{1}{2} \in (0, +\infty).
+  \]
+  Ponieważ $\sum_{n=1}^{\infty} \frac{1}{n}$ jest rozbieżny, badany szereg jest \textbf{rozbieżny}.
+\end{enumerate}
+\end{rozwiazanie}
+
+% =========================================================================
+% ZADANIE 6
+% =========================================================================
+\begin{tresc}{6}
+Zbadaj zbieżność szeregu naprzemiennego $\sum_{n=1}^{\infty} (-1)^{n-1} a_n$, gdzie $a_{n} = \sqrt[n]{3} - 1$. Czy jest on zbieżny bezwzględnie?\\
+\textit{Wsk.} Zauważ, że wyrazy $a_{n}$ są większe od wyrazów szeregu harmonicznego.
+\end{tresc}
+
+\begin{teoria}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kryterium Leibniza:} Szereg naprzemienny $\sum_{n=1}^{\infty} (-1)^{n-1} a_n$ (gdzie $a_n > 0$) jest zbieżny, jeśli:
+  \begin{enumerate}
+    \item ciąg $(a_n)$ jest nierosnący ($a_{n+1} \le a_n$),
+    \item $\lim_{n \to \infty} a_n = 0$.
+  \end{enumerate}
+  \item \textbf{Zbieżność bezwzględna i kryterium porównawcze:} Szereg $\sum u_n$ jest zbieżny bezwzględnie, gdy zbieżny jest szereg $\sum |u_n|$. Jeśli $0 \le b_n \le a_n$ i $\sum b_n$ jest rozbieżny, to $\sum a_n$ również jest rozbieżny.
+  \item \textbf{Nierówność Bernoulliego:} Dla $x > -1$ i $n \in \mathbb{N}$ zachodzi $(1 + x)^n \ge 1 + nx$.
+\end{itemize}
+\end{teoria}
+
+\begin{rozwiazanie}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Badanie zbieżności zwykłej (kryterium Leibniza):}
+  \begin{itemize}
+    \item Dla każdego $n \ge 1$ mamy $\sqrt[n]{3} > 1$, więc $a_n = \sqrt[n]{3} - 1 > 0$.
+    \item Ponieważ wykładnik $\frac{1}{n+1} < \frac{1}{n}$ i podstawa $3 > 1$, zachodzi $3^{\frac{1}{n+1}} < 3^{\frac{1}{n}}$, czyli $a_{n+1} < a_n$ (ciąg $(a_n)$ jest malejący).
+    \item Granica wyrazu ogólnego wynosi $\lim_{n \to \infty} a_n = \lim_{n \to \infty} (\sqrt[n]{3} - 1) = 1 - 1 = 0$.
+  \end{itemize}
+  Wszystkie założenia kryterium Leibniza są spełnione, zatem szereg naprzemienny jest \textbf{zbieżny} (warunkowo).
+
+  \item \textbf{Badanie zbieżności bezwzględnej:}
+  Badamy szereg wartości bezwzględnych $\sum_{n=1}^{\infty} |(-1)^{n-1} a_n| = \sum_{n=1}^{\infty} (\sqrt[n]{3} - 1)$. Korzystając z nierówności Bernoulliego dla $x = \frac{1}{n}$ (lub zauważając, że $\left(1 + \frac{1}{n}\right)^n < e < 3$):
+  \[
+    \left(1 + \frac{1}{n}\right)^n < e < 3 \implies 1 + \frac{1}{n} < \sqrt[n]{3} \implies \frac{1}{n} < \sqrt[n]{3} - 1 = a_n.
+  \]
+  Ponieważ $a_n > \frac{1}{n} > 0$, a szereg harmoniczny $\sum_{n=1}^{\infty} \frac{1}{n}$ jest rozbieżny, na mocy kryterium porównawczego szereg $\sum_{n=1}^{\infty} a_n$ jest rozbieżny. Zatem badany szereg \textbf{nie jest zbieżny bezwzględnie}.
+\end{enumerate}
+\end{rozwiazanie}
+
+% =========================================================================
+% ZADANIE 7
+% =========================================================================
+\begin{tresc}{7}
+Piłkę upuszczono na ziemię z wysokości $1\text{ m}$. Po jakim czasie piłka znajdzie się w spoczynku, jeżeli przy każdym zderzeniu z ziemią piłka traci połowę energii kinetycznej? Opór powietrza pomijamy. Wymiary piłki zaniedbujemy.
+\end{tresc}
+
+\begin{teoria}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Zasada zachowania energii w polu grawitacyjnym:} Ciało spadające swobodnie z wysokości $h$ uzyskuje tuż przed zderzeniem energię kinetyczną równą początkowej energii potencjalnej: $E_k = E_p = mgh$.
+  \item \textbf{Czas spadku swobodnego i wznoszenia z wysokości $h$:} Z równania ruchu $h = \frac{1}{2}gt^2$ czas spadania (równy czasowi wznoszenia na tę samą wysokość) wynosi
+  \[
+    t = \sqrt{\frac{2h}{g}}.
+  \]
+  \item \textbf{Suma nieskończonego szeregu geometrycznego:} Dla $|q| < 1$ zachodzi wzór
+  \[
+    \sum_{n=0}^{\infty} a_0 q^n = \frac{a_0}{1 - q}.
+  \]
+\end{itemize}
+\end{teoria}
+
+\begin{rozwiazanie}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Zależność między kolejnymi wysokościami odbić:}
+  Niech $h_0 = 1\text{ m}$ oznacza początkową wysokość. Tuż przed pierwszym uderzeniem o ziemię energia kinetyczna wynosi $E_{k,0} = mgh_0$. Przy każdym odbiciu piłka traci połowę energii kinetycznej, zatem po $n$-tym odbiciu jej energia wynosi:
+  \[
+    E_{k,n} = \frac{1}{2} E_{k,n-1} = \left(\frac{1}{2}\right)^n mgh_0.
+  \]
+  Na maksymalnej wysokości $h_n$ po $n$-tym odbiciu cała ta energia zamienia się w energię potencjalną $mgh_n = E_{k,n}$, skąd otrzymujemy wysokość $n$-tego odbicia:
+  \[
+    h_n = \frac{h_0}{2^n} \qquad (n = 1, 2, 3, \dots).
+  \]
+
+  \item \textbf{Wyznaczenie czasów poszczególnych etapów ruchu:}
+  \begin{itemize}
+    \item Pierwszy spadek z wysokości $h_0$ trwa: $t_0 = \sqrt{\frac{2h_0}{g}}$.
+    \item Każde kolejne odbicie na wysokość $h_n$ składa się ze wznoszenia i ponownego spadku, więc czas $n$-tego pełnego cyklu (w górę i w dół) wynosi:
+    \[
+      t_n = 2\sqrt{\frac{2h_n}{g}} = 2\sqrt{\frac{2h_0}{g \cdot 2^n}} = 2t_0 \left(\frac{1}{\sqrt{2}}\right)^n.
+    \]
+  \end{itemize}
+
+  \item \textbf{Zsumowanie całkowitego czasu ruchu:}
+  Całkowity czas $T$ do zatrzymania się piłki jest sumą czasu pierwszego spadku oraz nieskończonego szeregu geometrycznego o pierwszym wyrazie $t_1 = 2t_0 \cdot \frac{1}{\sqrt{2}} = \sqrt{2}\,t_0$ i ilorazie $q = \frac{1}{\sqrt{2}} < 1$:
+  \begin{align*}
+    T &= t_0 + \sum_{n=1}^{\infty} t_n = t_0 + \sum_{n=1}^{\infty} 2t_0 \left(\frac{1}{\sqrt{2}}\right)^n \\
+      &= t_0 + \frac{\sqrt{2}\,t_0}{1 - \frac{1}{\sqrt{2}}} = t_0 + \frac{2t_0}{\sqrt{2} - 1}.
+  \end{align*}
+  Usuwając niewymierność z mianownika ($\frac{1}{\sqrt{2}-1} = \sqrt{2} + 1$), dostajemy:
+  \[
+    T = t_0\bigl(1 + 2(\sqrt{2} + 1)\bigr) = (3 + 2\sqrt{2})\,t_0 = (3 + 2\sqrt{2})\sqrt{\frac{2h_0}{g}}.
+  \]
+
+  \item \textbf{Podstawienie wartości liczbowych:}
+  Dla $h_0 = 1\text{ m}$ oraz $g \approx 9{,}81\text{ m/s}^2$ (lub $g \approx 10\text{ m/s}^2$):
+  \[
+    t_0 = \sqrt{\frac{2 \cdot 1\text{ m}}{9{,}81\text{ m/s}^2}} \approx 0{,}4515\text{ s},
+  \]
+  \[
+    T \approx (3 + 2 \cdot 1{,}4142) \cdot 0{,}4515\text{ s} \approx 5{,}8284 \cdot 0{,}4515\text{ s} \approx 2{,}63\text{ s} \quad (\text{dla } g = 10\text{ m/s}^2: \; T \approx 2{,}61\text{ s}).
+  \]
+\end{enumerate}
+\end{rozwiazanie}
+
+\end{document}
