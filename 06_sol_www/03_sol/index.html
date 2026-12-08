@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rzut ukośny — interaktywna symulacja</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #172b3a;
+            background: #f2f6fa;
+            font-synthesis: none;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        header {
+            padding: 2rem 1rem;
+            color: #fff;
+            background: #123b55;
+        }
+
+        header > div,
+        main {
+            width: min(1120px, calc(100% - 2rem));
+            margin: 0 auto;
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 0.35rem;
+            font-size: clamp(1.7rem, 4vw, 2.5rem);
+        }
+
+        header p {
+            margin-bottom: 0;
+            color: #d3e5ee;
+        }
+
+        main {
+            padding: 1.5rem 0 3rem;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .panel {
+            padding: 1.25rem;
+            background: #fff;
+            border: 1px solid #d5e0e8;
+            border-radius: 12px;
+            box-shadow: 0 5px 18px rgb(25 54 74 / 6%);
+        }
+
+        .panel h2 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .chart-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        svg {
+            display: block;
+            width: 100%;
+            min-width: 480px;
+            height: auto;
+        }
+
+        .controls {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .control label {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.35rem;
+            font-weight: 650;
+        }
+
+        output {
+            color: #155e75;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        input[type="range"] {
+            display: block;
+            width: 100%;
+            accent-color: #087e8b;
+        }
+
+        .range-limits {
+            display: flex;
+            justify-content: space-between;
+            color: #617583;
+            font-size: 0.8rem;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1.25rem;
+        }
+
+        button {
+            min-height: 42px;
+            padding: 0.55rem 0.9rem;
+            color: #123b55;
+            background: #e8f0f5;
+            border: 1px solid #bfd0dc;
+            border-radius: 7px;
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        button.primary {
+            color: #fff;
+            background: #087e8b;
+            border-color: #087e8b;
+        }
+
+        button:hover {
+            filter: brightness(0.96);
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #e29b31;
+            outline-offset: 3px;
+        }
+
+        .status {
+            min-height: 1.5em;
+            margin: 0.8rem 0 0;
+            color: #4a6271;
+            font-size: 0.92rem;
+        }
+
+        .readouts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+
+        .readout {
+            padding: 0.75rem;
+            background: #f4f8fa;
+            border-radius: 8px;
+        }
+
+        .readout span {
+            display: block;
+            color: #536a78;
+            font-size: 0.83rem;
+        }
+
+        .readout strong {
+            display: block;
+            margin-top: 0.15rem;
+            font-size: 1.05rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 0.65rem 0 0;
+            color: #536a78;
+            font-size: 0.88rem;
+        }
+
+        .legend span::before {
+            display: inline-block;
+            width: 0.8rem;
+            height: 0.18rem;
+            margin: 0 0.4rem 0.2rem 0;
+            background: var(--swatch);
+            content: "";
+            vertical-align: middle;
+        }
+
+        .note {
+            margin: 0.75rem 0 0;
+            color: #617583;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 780px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 1.5rem 0;
+            }
+
+            main {
+                width: min(100% - 1rem, 1120px);
+                padding-top: 0.75rem;
+            }
+
+            .panel {
+                padding: 1rem;
+            }
+
+            .readouts {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>Rzut ukośny</h1>
+            <p>Zmieniaj parametry i obserwuj tor lotu oraz wektory w czasie rzeczywistym.</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="layout">
+            <section class="panel" aria-labelledby="chart-heading">
+                <h2 id="chart-heading">Tor lotu pocisku</h2>
+                <div class="chart-wrap">
+                    <svg id="chart" viewBox="0 0 800 430" role="img" aria-labelledby="svg-title svg-desc">
+                        <title id="svg-title">Wykres toru rzutu ukośnego</title>
+                        <desc id="svg-desc">Paraboliczny tor lotu. Niebieska kropka oznacza pocisk, a strzałki pokazują prędkość i przyspieszenie.</desc>
+                        <defs>
+                            <marker id="velocity-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+                                <path d="M 0 0 L 8 4 L 0 8 z" fill="#087e8b"></path>
+                            </marker>
+                            <marker id="acceleration-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+                                <path d="M 0 0 L 8 4 L 0 8 z" fill="#d26935"></path>
+                            </marker>
+                        </defs>
+                        <g id="grid"></g>
+                        <path id="trajectory" fill="none" stroke="#90a6b5" stroke-width="3" stroke-dasharray="7 6"></path>
+                        <circle id="launch-point" r="5" fill="#536a78"></circle>
+                        <line id="velocity-vector" stroke="#087e8b" stroke-width="3" marker-end="url(#velocity-arrow)"></line>
+                        <line id="acceleration-vector" stroke="#d26935" stroke-width="3" marker-end="url(#acceleration-arrow)"></line>
+                        <circle id="projectile" r="8" fill="#087e8b" stroke="#fff" stroke-width="3"></circle>
+                    </svg>
+                </div>
+                <div class="legend" aria-label="Legenda wykresu">
+                    <span style="--swatch:#90a6b5">tor lotu</span>
+                    <span style="--swatch:#087e8b">prędkość v</span>
+                    <span style="--swatch:#d26935">przyspieszenie a</span>
+                </div>
+                <p class="note">Strzałki wektorów mają poglądową skalę; ich składowe i wartości liczbowe są podane obok.</p>
+            </section>
+
+            <div>
+                <section class="panel" aria-labelledby="controls-heading">
+                    <h2 id="controls-heading">Parametry rzutu</h2>
+                    <div class="controls">
+                        <div class="control">
+                            <label for="speed">Prędkość początkowa <output id="speed-value" for="speed"></output></label>
+                            <input id="speed" type="range" min="5" max="40" step="1" value="25">
+                            <div class="range-limits"><span>5 m/s</span><span>40 m/s</span></div>
+                        </div>
+                        <div class="control">
+                            <label for="angle">Kąt wyrzutu <output id="angle-value" for="angle"></output></label>
+                            <input id="angle" type="range" min="10" max="80" step="1" value="50">
+                            <div class="range-limits"><span>10°</span><span>80°</span></div>
+                        </div>
+                        <div class="control">
+                            <label for="gravity">Przyspieszenie grawitacyjne <output id="gravity-value" for="gravity"></output></label>
+                            <input id="gravity" type="range" min="1" max="20" step="0.1" value="9.8">
+                            <div class="range-limits"><span>1 m/s²</span><span>20 m/s²</span></div>
+                        </div>
+                        <div class="control">
+                            <label for="height">Wysokość początkowa <output id="height-value" for="height"></output></label>
+                            <input id="height" type="range" min="0" max="30" step="1" value="0">
+                            <div class="range-limits"><span>0 m</span><span>30 m</span></div>
+                        </div>
+                    </div>
+                    <div class="buttons">
+                        <button id="play" class="primary" type="button">Uruchom</button>
+                        <button id="step" type="button">Krok 0,1 s</button>
+                        <button id="reset" type="button">Od początku</button>
+                    </div>
+                    <p id="status" class="status" role="status">Gotowe. Uruchom symulację lub zmień parametry.</p>
+                </section>
+
+                <section class="panel" aria-labelledby="data-heading" style="margin-top:1rem">
+                    <h2 id="data-heading">Wartości w bieżącej chwili</h2>
+                    <div class="readouts">
+                        <div class="readout"><span>Czas t</span><strong id="time-value">—</strong></div>
+                        <div class="readout"><span>Położenie (x, y)</span><strong id="position-value">—</strong></div>
+                        <div class="readout"><span>Prędkość v (vx, vy)</span><strong id="velocity-value">—</strong></div>
+                        <div class="readout"><span>Wartość prędkości |v|</span><strong id="speed-now-value">—</strong></div>
+                        <div class="readout"><span>Przyspieszenie a (ax, ay)</span><strong id="acceleration-value">—</strong></div>
+                        <div class="readout"><span>Czas lotu / zasięg</span><strong id="flight-value">—</strong></div>
+                        <div class="readout"><span>Maksymalna wysokość</span><strong id="peak-value">—</strong></div>
+                        <div class="readout"><span>Czas do wierzchołka</span><strong id="peak-time-value">—</strong></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        "use strict";
+
+        const controls = {
+            speed: document.getElementById("speed"),
+            angle: document.getElementById("angle"),
+            gravity: document.getElementById("gravity"),
+            height: document.getElementById("height")
+        };
+        const svg = document.getElementById("chart");
+        const grid = document.getElementById("grid");
+        const trajectory = document.getElementById("trajectory");
+        const projectile = document.getElementById("projectile");
+        const velocityVector = document.getElementById("velocity-vector");
+        const accelerationVector = document.getElementById("acceleration-vector");
+        const playButton = document.getElementById("play");
+        const status = document.getElementById("status");
+        const plot = { left: 76, right: 718, top: 34, bottom: 350 };
+        let parameters;
+        let elapsed = 0;
+        let running = false;
+        let animationFrame = null;
+        let previousFrame = null;
+
+        function format(value, digits = 2) {
+            return value.toLocaleString("pl-PL", {
+                minimumFractionDigits: digits,
+                maximumFractionDigits: digits
+            });
+        }
+
+        function getParameters() {
+            const speed = Number(controls.speed.value);
+            const angle = Number(controls.angle.value) * Math.PI / 180;
+            const gravity = Number(controls.gravity.value);
+            const height = Number(controls.height.value);
+            const vx0 = speed * Math.cos(angle);
+            const vy0 = speed * Math.sin(angle);
+            const flightTime = (vy0 + Math.sqrt(vy0 * vy0 + 2 * gravity * height)) / gravity;
+            const range = vx0 * flightTime;
+            const peakTime = vy0 / gravity;
+            const peakHeight = height + vy0 * vy0 / (2 * gravity);
+
+            return { speed, angle, gravity, height, vx0, vy0, flightTime, range, peakTime, peakHeight };
+        }
+
+        function makeSvgElement(name, attributes, parent) {
+            const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+            for (const [key, value] of Object.entries(attributes)) {
+                element.setAttribute(key, value);
+            }
+            parent.appendChild(element);
+            return element;
+        }
+
+        function worldToScreen(x, y) {
+            return {
+                x: plot.left + x / parameters.xMax * (plot.right - plot.left),
+                y: plot.bottom - y / parameters.yMax * (plot.bottom - plot.top)
+            };
+        }
+
+        function drawChart() {
+            grid.replaceChildren();
+            const xTicks = 5;
+            const yTicks = 5;
+
+            for (let i = 0; i <= xTicks; i += 1) {
+                const x = plot.left + i / xTicks * (plot.right - plot.left);
+                const value = parameters.xMax * i / xTicks;
+                makeSvgElement("line", {
+                    x1: x, y1: plot.top, x2: x, y2: plot.bottom,
+                    stroke: i === 0 ? "#526a79" : "#e4ebf0",
+                    "stroke-width": i === 0 ? 2 : 1
+                }, grid);
+                const label = makeSvgElement("text", {
+                    x, y: plot.bottom + 22, "text-anchor": "middle",
+                    fill: "#536a78", "font-size": 12
+                }, grid);
+                label.textContent = format(value, 1);
+            }
+
+            for (let i = 0; i <= yTicks; i += 1) {
+                const y = plot.bottom - i / yTicks * (plot.bottom - plot.top);
+                const value = parameters.yMax * i / yTicks;
+                makeSvgElement("line", {
+                    x1: plot.left, y1: y, x2: plot.right, y2: y,
+                    stroke: i === 0 ? "#526a79" : "#e4ebf0",
+                    "stroke-width": i === 0 ? 2 : 1
+                }, grid);
+                const label = makeSvgElement("text", {
+                    x: plot.left - 10, y: y + 4, "text-anchor": "end",
+                    fill: "#536a78", "font-size": 12
+                }, grid);
+                label.textContent = format(value, 1);
+            }
+
+            const xLabel = makeSvgElement("text", {
+                x: plot.right, y: 405, "text-anchor": "end",
+                fill: "#344c5b", "font-size": 13
+            }, grid);
+            xLabel.textContent = "odległość x [m]";
+            const yLabel = makeSvgElement("text", {
+                x: 18, y: plot.top, "text-anchor": "start",
+                fill: "#344c5b", "font-size": 13
+            }, grid);
+            yLabel.textContent = "wysokość y [m]";
+
+            const points = [];
+            const samples = 100;
+            for (let i = 0; i <= samples; i += 1) {
+                const t = parameters.flightTime * i / samples;
+                const point = worldToScreen(
+                    parameters.vx0 * t,
+                    parameters.height + parameters.vy0 * t - 0.5 * parameters.gravity * t * t
+                );
+                points.push(`${i === 0 ? "M" : "L"} ${point.x} ${point.y}`);
+            }
+            trajectory.setAttribute("d", points.join(" "));
+
+            const launch = worldToScreen(0, parameters.height);
+            document.getElementById("launch-point").setAttribute("cx", launch.x);
+            document.getElementById("launch-point").setAttribute("cy", launch.y);
+        }
+
+        function updateReadouts(time) {
+            const t = Math.min(time, parameters.flightTime);
+            const x = parameters.vx0 * t;
+            const y = Math.max(0, parameters.height + parameters.vy0 * t - 0.5 * parameters.gravity * t * t);
+            const vx = parameters.vx0;
+            const vy = parameters.vy0 - parameters.gravity * t;
+            const currentSpeed = Math.hypot(vx, vy);
+            const point = worldToScreen(x, y);
+            const velocityScale = 48 / Math.sqrt(parameters.speed ** 2 + 2 * parameters.gravity * parameters.height);
+            const accelerationLength = 38;
+
+            projectile.setAttribute("cx", point.x);
+            projectile.setAttribute("cy", point.y);
+            velocityVector.setAttribute("x1", point.x);
+            velocityVector.setAttribute("y1", point.y);
+            velocityVector.setAttribute("x2", point.x + vx * velocityScale);
+            velocityVector.setAttribute("y2", point.y - vy * velocityScale);
+            accelerationVector.setAttribute("x1", point.x);
+            accelerationVector.setAttribute("y1", point.y);
+            accelerationVector.setAttribute("x2", point.x);
+            accelerationVector.setAttribute("y2", point.y + accelerationLength);
+
+            document.getElementById("time-value").textContent = `${format(t)} s`;
+            document.getElementById("position-value").textContent = `(${format(x)}, ${format(y)}) m`;
+            document.getElementById("velocity-value").textContent = `(${format(vx)}, ${format(vy)}) m/s`;
+            document.getElementById("speed-now-value").textContent = `${format(currentSpeed)} m/s`;
+            document.getElementById("acceleration-value").textContent = `(0, ${format(-parameters.gravity)}) m/s²`;
+        }
+
+        function updateParameterLabels() {
+            document.getElementById("speed-value").textContent = `${controls.speed.value} m/s`;
+            document.getElementById("angle-value").textContent = `${controls.angle.value}°`;
+            document.getElementById("gravity-value").textContent = `${format(Number(controls.gravity.value), 1)} m/s²`;
+            document.getElementById("height-value").textContent = `${controls.height.value} m`;
+        }
+
+        function updateSimulation() {
+            parameters = getParameters();
+            parameters.xMax = Math.max(4, parameters.range * 1.12);
+            parameters.yMax = Math.max(2, parameters.peakHeight * 1.18);
+            document.getElementById("flight-value").textContent =
+                `${format(parameters.flightTime)} s / ${format(parameters.range)} m`;
+            document.getElementById("peak-value").textContent = `${format(parameters.peakHeight)} m`;
+            document.getElementById("peak-time-value").textContent = `${format(parameters.peakTime)} s`;
+            updateParameterLabels();
+            drawChart();
+            updateReadouts(elapsed);
+        }
+
+        function stopAnimation(message) {
+            running = false;
+            previousFrame = null;
+            if (animationFrame !== null) {
+                cancelAnimationFrame(animationFrame);
+                animationFrame = null;
+            }
+            playButton.textContent = "Uruchom";
+            if (message) {
+                status.textContent = message;
+            }
+        }
+
+        function animate(timestamp) {
+            if (!running) {
+                return;
+            }
+            if (previousFrame !== null) {
+                elapsed += Math.min((timestamp - previousFrame) / 1000, 0.05);
+            }
+            previousFrame = timestamp;
+
+            if (elapsed >= parameters.flightTime) {
+                elapsed = parameters.flightTime;
+                updateReadouts(elapsed);
+                stopAnimation("Pocisk dotarł do podłoża.");
+                return;
+            }
+
+            updateReadouts(elapsed);
+            animationFrame = requestAnimationFrame(animate);
+        }
+
+        for (const control of Object.values(controls)) {
+            control.addEventListener("input", () => {
+                stopAnimation();
+                elapsed = 0;
+                updateSimulation();
+                status.textContent = "Parametry zmienione. Symulacja zaczyna się od początku.";
+            });
+        }
+
+        playButton.addEventListener("click", () => {
+            if (running) {
+                stopAnimation("Symulacja wstrzymana.");
+                return;
+            }
+            if (elapsed >= parameters.flightTime) {
+                elapsed = 0;
+            }
+            running = true;
+            previousFrame = null;
+            playButton.textContent = "Wstrzymaj";
+            status.textContent = "Symulacja w toku.";
+            animationFrame = requestAnimationFrame(animate);
+        });
+
+        document.getElementById("step").addEventListener("click", () => {
+            stopAnimation();
+            elapsed = Math.min(elapsed + 0.1, parameters.flightTime);
+            updateReadouts(elapsed);
+            status.textContent = elapsed >= parameters.flightTime
+                ? "Pocisk dotarł do podłoża."
+                : `Wykonano krok. Czas: ${format(elapsed)} s.`;
+        });
+
+        document.getElementById("reset").addEventListener("click", () => {
+            stopAnimation();
+            elapsed = 0;
+            updateReadouts(elapsed);
+            status.textContent = "Symulacja zresetowana.";
+        });
+
+        updateSimulation();
+    </script>
+</body>
+</html>
